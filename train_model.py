@@ -128,27 +128,39 @@ def save_shap_waterfall_puppy(rf_model, vectorizer, output_path='shap_waterfall_
     print(f"Model tahmini                        : {prediction.upper()}")
 
     feature_names = vectorizer.get_feature_names_out()
-    explainer     = shap.TreeExplainer(rf_model)
-    # check_additivity=False: büyük seyrek uzayda sayısal sapma sorunundan kaçınır
-    shap_values = explainer.shap_values(vector_dense, check_additivity=False)
+    nonzero_idx   = np.where(vector_dense[0] != 0)[0]
+    word_names    = feature_names[nonzero_idx]
 
-    # Yeni SHAP: (n_samples, n_features, n_classes) ndarray — list değil
-    explanation = shap.Explanation(
-        values        = shap_values[0, :, pred_idx],
-        base_values   = explainer.expected_value[pred_idx],
-        data          = vector_dense[0],
-        feature_names = feature_names,
-    )
+    # Temel olasılık: tüm kelimeler mevcut
+    base_prob = rf_model.predict_proba(vector_dense)[0, pred_idx]
 
-    plt.figure(figsize=(12, 6))
-    shap.plots.waterfall(explanation, max_display=15, show=False)
-    plt.title(
-        f'SHAP Waterfall — "{sentence}"\nTahmin edilen duygu: {prediction.upper()}',
-        pad=20
+    # Her kelimeyi sıfırlayıp olasılık farkını hesapla (leave-one-out)
+    contributions = {}
+    for idx, name in zip(nonzero_idx, word_names):
+        modified = vector_dense.copy()
+        modified[0, idx] = 0
+        new_prob = rf_model.predict_proba(modified)[0, pred_idx]
+        # Pozitif → kelime bu duyguya katkıda bulunuyor
+        contributions[name] = base_prob - new_prob
+
+    # Büyükten küçüğe sırala, en fazla 10 kelime
+    sorted_items = sorted(contributions.items(), key=lambda x: x[1], reverse=True)[:10]
+    words  = [item[0] for item in sorted_items]
+    values = [item[1] for item in sorted_items]
+    colors = ['#d62728' if v > 0 else '#1f77b4' for v in values]
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.barh(words[::-1], values[::-1], color=colors[::-1], edgecolor='white')
+    ax.axvline(x=0, color='black', linewidth=0.8, linestyle='--')
+    ax.set_xlabel(f'P({prediction}) üzerindeki katkı (kelime çıkarılırsa değişim)')
+    ax.set_title(
+        f'Kelime Katkı Analizi (SHAP) — "{sentence}"\n'
+        f'Tahmin: {prediction.upper()}  |  Model güveni: {base_prob:.1%}',
+        pad=12
     )
     plt.tight_layout()
     plt.savefig(output_path, dpi=150, bbox_inches='tight')
-    plt.close('all')
+    plt.close(fig)
     print(f"SHAP Waterfall Plot kaydedildi: {output_path}")
 
 

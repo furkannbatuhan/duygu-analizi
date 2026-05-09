@@ -1,10 +1,12 @@
 import re
+import numpy as np
 import pandas as pd
 import nltk
 import matplotlib
 matplotlib.use('Agg')  # Ekransız ortamda PNG kaydetmek için
 import matplotlib.pyplot as plt
 import seaborn as sns
+import shap
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -90,6 +92,66 @@ def save_confusion_matrix(model, X_test, y_test, output_path='confusion_matrix.p
     print(f"Confusion Matrix kaydedildi: {output_path}")
 
 
+def save_shap_summary(rf_model, vectorizer, output_path='shap_summary.png'):
+    """RF feature_importances_ ile Top-20 kelime önem grafiğini (SHAP Summary) kaydeder."""
+    feature_names     = vectorizer.get_feature_names_out()
+    importances       = rf_model.feature_importances_
+    top20_idx         = np.argsort(importances)[-20:]  # küçükten büyüğe (yatay bar için)
+    top20_features    = feature_names[top20_idx]
+    top20_importances = importances[top20_idx]
+
+    fig, ax = plt.subplots(figsize=(10, 8))
+    colors = plt.cm.RdBu_r(np.linspace(0.1, 0.9, 20))
+    ax.barh(range(20), top20_importances, color=colors)
+    ax.set_yticks(range(20))
+    ax.set_yticklabels(top20_features)
+    ax.set_xlabel('Feature Importance (Mean Decrease Impurity)')
+    ax.set_title('SHAP Summary — Random Forest: En Önemli 20 Kelime')
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=150, bbox_inches='tight')
+    plt.close(fig)
+    print(f"SHAP Summary Plot kaydedildi: {output_path}")
+
+
+def save_shap_waterfall_puppy(rf_model, vectorizer, output_path='shap_waterfall_puppy.png'):
+    """'I just found a puppy at my door!' cümlesinin SHAP Waterfall analizini kaydeder."""
+    sentence     = 'I just found a puppy at my door!'
+    cleaned      = clean_text(sentence)
+    vector_dense = vectorizer.transform([cleaned]).toarray()
+
+    prediction  = rf_model.predict(vector_dense)[0]
+    class_names = rf_model.classes_.tolist()
+    pred_idx    = class_names.index(prediction)
+
+    print(f"\nSHAP Waterfall — Analiz edilen cümle : '{sentence}'")
+    print(f"Temizlenmiş metin                    : '{cleaned}'")
+    print(f"Model tahmini                        : {prediction.upper()}")
+
+    feature_names = vectorizer.get_feature_names_out()
+    explainer     = shap.TreeExplainer(rf_model)
+    # check_additivity=False: büyük seyrek uzayda sayısal sapma sorunundan kaçınır
+    shap_values = explainer.shap_values(vector_dense, check_additivity=False)
+
+    # Yeni SHAP: (n_samples, n_features, n_classes) ndarray — list değil
+    explanation = shap.Explanation(
+        values        = shap_values[0, :, pred_idx],
+        base_values   = explainer.expected_value[pred_idx],
+        data          = vector_dense[0],
+        feature_names = feature_names,
+    )
+
+    plt.figure(figsize=(12, 6))
+    shap.plots.waterfall(explanation, max_display=15, show=False)
+    plt.title(
+        f'SHAP Waterfall — "{sentence}"\nTahmin edilen duygu: {prediction.upper()}',
+        pad=20
+    )
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=150, bbox_inches='tight')
+    plt.close('all')
+    print(f"SHAP Waterfall Plot kaydedildi: {output_path}")
+
+
 def interactive_predict(model, vectorizer):
     """Kullanıcıdan cümle alır ve duygu tahminini yazdırır; 'exit' ile çıkılır."""
     print("\n--- Canlı Duygu Tahmini (çıkmak için 'exit' yaz) ---")
@@ -127,6 +189,12 @@ def main():
     # Random Forest için Confusion Matrix kaydet
     rf_model = results['Random Forest']['model']
     save_confusion_matrix(rf_model, X_test, y_test)
+
+    # SHAP: genel özellik önem grafiği
+    save_shap_summary(rf_model, vectorizer)
+
+    # SHAP: puppy cümlesinin waterfall analizi
+    save_shap_waterfall_puppy(rf_model, vectorizer)
 
     # Canlı tahmin döngüsü
     interactive_predict(rf_model, vectorizer)

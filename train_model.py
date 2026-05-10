@@ -1,7 +1,9 @@
+import os
 import re
 import numpy as np
 import pandas as pd
 import nltk
+import joblib
 import matplotlib
 matplotlib.use('Agg')  # Ekransız ortamda PNG kaydetmek için
 import matplotlib.pyplot as plt
@@ -207,6 +209,13 @@ def main():
 
     # SHAP: puppy cümlesinin waterfall analizi
     save_shap_waterfall_puppy(rf_model, vectorizer)
+
+    # Model ve vektörleyiciyi diske kaydet
+    MODELS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models')
+    os.makedirs(MODELS_DIR, exist_ok=True)
+    joblib.dump(rf_model,   os.path.join(MODELS_DIR, 'rf_model.joblib'))
+    joblib.dump(vectorizer, os.path.join(MODELS_DIR, 'vectorizer.joblib'))
+    print("Model ve vektörleyici 'models/' klasörüne kaydedildi.")
 
     # Canlı tahmin döngüsü
     interactive_predict(rf_model, vectorizer)

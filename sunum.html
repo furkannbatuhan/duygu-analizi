@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duygu Analizi — Yapay Zeka Dersi Sunumu</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { 'inter': ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #e2e8f0; color: #0f172a; -webkit-font-smoothing: antialiased; }
+
+        /* ── SLIDE ── */
+        .slide {
+            width: calc(100vw - 48px);
+            height: calc(100vh - 48px);
+            margin: 24px;
+            position: relative;
+            page-break-after: always;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04), 0 10px 15px -3px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .slide-inner { padding: 40px 44px; flex: 1; display: flex; flex-direction: column; }
+
+        /* ── HEADER ── */
+        .hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-shrink: 0;
+        }
+        .hdr-logo {
+            width: 34px; height: 34px;
+            background: #2563eb;
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ── SPLIT ── */
+        .split-container { flex: 1; display: flex; overflow: hidden; }
+        .split-left {
+            width: 48%;
+            padding: 10px 44px 10px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .split-right {
+            width: 52%;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 60%, #bfdbfe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 0 0 28px 0;
+        }
+        .split-right::before {
+            content: '';
+            position: absolute;
+            width: 280px; height: 280px;
+            background: radial-gradient(circle, rgba(37,99,235,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -60px; right: -40px;
+            pointer-events: none;
+        }
+
+        /* ── TYPOGRAPHY ── */
+        .eyebrow {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.13em;
+            color: #2563eb;
+            margin-bottom: 8px;
+        }
+        .page-title {
+            font-size: 34px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.1;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+        }
+        .page-subtitle {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #64748b;
+            line-height: 1.55;
+            margin-bottom: 18px;
+        }
+
+        /* ── CHECK LIST ── */
+        .check-list { list-style: none; margin-bottom: 14px; }
+        .check-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 6px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 12.5px;
+            color: #475569;
+            line-height: 1.45;
+        }
+        .check-list li:last-child { border-bottom: none; }
+        .ci {
+            width: 19px; height: 19px;
+            border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 9px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .ci-ok   { background: #dcfce7; color: #16a34a; }
+        .ci-warn { background: #fef3c7; color: #d97706; }
+        .ci-risk { background: #fee2e2; color: #dc2626; }
+        .ci-num  { background: #dbeafe; color: #2563eb; font-size: 8.5px; }
+        .ci-blue { background: #e0f2fe; color: #0284c7; }
+
+        /* ── HIGHLIGHT ── */
+        .highlight-text {
+            background: linear-gradient(135deg, rgba(37,99,235,0.07), rgba(37,99,235,0.02));
+            border-left: 3px solid #2563eb;
+            padding: 10px 14px;
+            border-radius: 0 10px 10px 0;
+            font-size: 11.5px;
+            color: #1e40af;
+            line-height: 1.55;
+            margin-top: 12px;
+        }
+
+        /* ── FLOATING CARD ── */
+        .floating-card {
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 10px 15px rgba(0,0,0,0.07), 0 20px 25px rgba(0,0,0,0.05);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ── DASHBOARD ── */
+        .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .dash-box {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        .dash-num { font-size: 26px; font-weight: 800; color: #2563eb; line-height: 1.1; }
+        .dash-lbl { font-size: 10px; color: #64748b; margin-top: 3px; font-weight: 500; }
+
+        /* ── BAR CHART ── */
+        .bar-row { margin-bottom: 9px; }
+        .bar-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: #475569; margin-bottom: 3px; font-weight: 500; }
+        .bar-track { background: #e2e8f0; border-radius: 5px; height: 18px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 5px; }
+
+        /* ── TIMELINE ── */
+        .tl { position: relative; padding-left: 22px; }
+        .tl::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: #bfdbfe; border-radius: 2px; }
+        .tl-item { position: relative; margin-bottom: 12px; }
+        .tl-dot {
+            position: absolute; left: -22px; top: 3px;
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: #2563eb;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #bfdbfe;
+        }
+        .tl-title { font-size: 11px; font-weight: 700; color: #1e40af; }
+        .tl-desc { font-size: 10px; color: #64748b; margin-top: 1px; font-family: 'Courier New', monospace; }
+
+        /* ── ICON GRID ── */
+        .icon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .icon-box {
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px 10px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .icon-box i { font-size: 20px; margin-bottom: 5px; display: block; }
+        .icon-box span { font-size: 10px; font-weight: 600; color: #475569; }
+
+        /* ── STAT CARD ── */
+        .stat-card {
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border-left: 4px solid;
+        }
+        .stat-card.green  { background: #f0fdf4; border-color: #16a34a; }
+        .stat-card.yellow { background: #fffbeb; border-color: #d97706; }
+        .stat-card.blue   { background: #eff6ff; border-color: #2563eb; }
+        .stat-card-title { font-size: 11px; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+        .stat-card-desc  { font-size: 10.5px; color: #64748b; line-height: 1.4; }
+
+        /* ── KAPAK ── */
+        .cover-left {
+            width: 58%;
+            padding: 56px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+        }
+        .cover-right {
+            width: 42%;
+            background: linear-gradient(145deg, #1e40af 0%, #1d4ed8 40%, #2563eb 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .cover-right::before {
+            content: '';
+            position: absolute;
+            width: 360px; height: 360px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 65%);
+            border-radius: 50%;
+            top: -80px; right: -80px;
+        }
+        .cover-right::after {
+            content: '';
+            position: absolute;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 65%);
+            border-radius: 50%;
+            bottom: -40px; left: -40px;
+        }
+
+        /* ── KAPANIŞ ── */
+        .close-left {
+            width: 42%;
+            background: linear-gradient(145deg, #1e40af 0%, #1d4ed8 40%, #2563eb 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .close-right {
+            width: 58%;
+            padding: 50px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+        }
+
+        /* ── FEATURE CARD (Demo slide) ── */
+        .feat-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 7px;
+        }
+        .feat-icon {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            background: #dbeafe;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .feat-icon i { font-size: 13px; color: #2563eb; }
+        .feat-title { font-size: 11px; font-weight: 700; color: #0f172a; }
+        .feat-desc { font-size: 10px; color: #64748b; margin-top: 1px; }
+
+        /* ── WORD CONTRIB (SHAP) ── */
+        .word-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+        .word-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; min-width: 70px; text-align: center; }
+        .word-bar-track { flex: 1; background: #e2e8f0; border-radius: 4px; height: 14px; overflow: hidden; }
+        .word-bar-pos { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #bbf7d0, #16a34a); }
+        .word-bar-neg { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #fecaca, #dc2626); margin-left: auto; }
+        .word-val { font-size: 9.5px; font-weight: 700; min-width: 38px; text-align: right; }
+        .word-val.pos { color: #16a34a; }
+        .word-val.neg { color: #dc2626; }
+
+        /* ── PRINT ── */
+        @media print {
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            @page { size: 345mm 194mm; margin: 0; }
+            html, body { width: 345mm; height: 194mm; margin: 0; padding: 0; background: #e2e8f0; }
+            .slide {
+                width: 337mm !important;
+                height: 186mm !important;
+                margin: 4mm !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                overflow: hidden !important;
+            }
+            .slide:last-child { page-break-after: avoid !important; }
+        }
+    </style>
+</head>
+<body class="font-inter">
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 1: KAPAK
+══════════════════════════════════════════════════ -->
+<div class="slide" style="padding:0; flex-direction:row;">
+    <div class="cover-left">
+        <div style="display:inline-flex; align-items:center; gap:8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:20px; padding:5px 14px; margin-bottom:28px; width:fit-content;">
+            <i class="fas fa-graduation-cap" style="color:#2563eb; font-size:12px;"></i>
+            <span style="font-size:11px; font-weight:700; color:#1e40af; letter-spacing:0.05em;">YAPAY ZEKA DERSİ · MAYIS 2026</span>
+        </div>
+        <h1 style="font-size:58px; font-weight:900; color:#0f172a; line-height:1.0; letter-spacing:-0.04em; margin-bottom:12px;">
+            Duygu<br>Analizi
+        </h1>
+        <p style="font-size:17px; font-weight:500; color:#475569; line-height:1.5; max-width:400px; margin-bottom:32px;">
+            NLP Tabanlı Metin Duygu<br>Sınıflandırma Sistemi
+        </p>
+        <p style="font-size:13px; color:#94a3b8; line-height:1.6; max-width:360px; margin-bottom:32px;">
+            6 farklı duyguyu gerçek zamanlı olarak sınıflandıran, açıklanabilir yapay zeka (XAI) destekli web uygulaması.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <span style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 12px; font-size:11px; font-weight:600; color:#475569;">
+                <i class="fas fa-brain" style="color:#2563eb; margin-right:5px;"></i>scikit-learn
+            </span>
+            <span style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 12px; font-size:11px; font-weight:600; color:#475569;">
+                <i class="fas fa-flask" style="color:#2563eb; margin-right:5px;"></i>Flask
+            </span>
+            <span style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 12px; font-size:11px; font-weight:600; color:#475569;">
+                <i class="fas fa-chart-bar" style="color:#2563eb; margin-right:5px;"></i>SHAP
+            </span>
+        </div>
+    </div>
+    <div class="cover-right">
+        <div style="text-align:center; z-index:10; position:relative;">
+            <div style="font-size:72px; margin-bottom:16px; filter:drop-shadow(0 4px 12px rgba(0,0,0,0.3));">🧠</div>
+            <div style="font-size:32px; margin-bottom:20px;">😢 😡 ❤️ 😄 😲 😨</div>
+            <div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:16px; padding:16px 24px;">
+                <div style="font-size:11px; font-weight:600; color:rgba(255,255,255,0.7); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px;">Proje Özeti</div>
+                <div style="display:flex; gap:20px; justify-content:center;">
+                    <div style="text-align:center;">
+                        <div style="font-size:22px; font-weight:800; color:white;">6</div>
+                        <div style="font-size:9.5px; color:rgba(255,255,255,0.65);">Duygu Sınıfı</div>
+                    </div>
+                    <div style="width:1px; background:rgba(255,255,255,0.2);"></div>
+                    <div style="text-align:center;">
+                        <div style="font-size:22px; font-weight:800; color:white;">20K</div>
+                        <div style="font-size:9.5px; color:rgba(255,255,255,0.65);">Eğitim Verisi</div>
+                    </div>
+                    <div style="width:1px; background:rgba(255,255,255,0.2);"></div>
+                    <div style="text-align:center;">
+                        <div style="font-size:22px; font-weight:800; color:white;">RF</div>
+                        <div style="font-size:9.5px; color:rgba(255,255,255,0.65);">Ana Model</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 2: PROJE TANITIMI (Yönerge 3.1)
+══════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-inner">
+        <div class="hdr">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="hdr-logo"><i class="fas fa-brain" style="color:white; font-size:14px;"></i></div>
+                <span style="font-size:15px; font-weight:700; color:#1e40af; letter-spacing:-0.01em;">Duygu Analizi</span>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:500;">2 / 10</div>
+        </div>
+        <div class="split-container">
+            <div class="split-left">
+                <span class="eyebrow">PROJEYİ TANIYALIM</span>
+                <h1 class="page-title">Ne Yapıyor Bu Sistem?</h1>
+                <p class="page-subtitle">Bir metni okuyup içindeki duyguyu otomatik olarak sınıflandırıyor.</p>
+                <ul class="check-list">
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Proje Adı</strong> — Duygu Analizi (Emotion Analysis)</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Çözülen Problem</strong> — İnsan yazan metinlerdeki duyguyu makine ile otomatik tanımlama</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Neden Önemli</strong> — Müşteri geri bildirimi, sosyal medya analizi ve ruh sağlığı izleme uygulamaları duygu analizine ihtiyaç duyar</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-blue">→</span>
+                        <span><strong>Hedef Kitle</strong> — Geliştiriciler, veri bilimciler, metin analitiği kullanan firmalar</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-blue">→</span>
+                        <span><strong>Kullanım Alanı</strong> — Chatbot kişiselleştirme, müşteri yorumu sınıflandırma, sosyal medya izleme</span>
+                    </li>
+                </ul>
+                <div class="highlight-text">
+                    <strong>Sistem;</strong> metin veya sesli giriş alıp anlık duygu tahmini ve açıklaması üretiyor.
+                </div>
+            </div>
+            <div class="split-right">
+                <div class="floating-card" style="padding:22px; width:88%; max-width:380px;">
+                    <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;">Projeye Genel Bakış</div>
+                    <div class="dash-grid">
+                        <div class="dash-box">
+                            <div class="dash-num">6</div>
+                            <div class="dash-lbl">Duygu Sınıfı</div>
+                        </div>
+                        <div class="dash-box">
+                            <div class="dash-num">~20K</div>
+                            <div class="dash-lbl">Eğitim Örneği</div>
+                        </div>
+                        <div class="dash-box">
+                            <div class="dash-num">2</div>
+                            <div class="dash-lbl">Model Karşılaştırması</div>
+                        </div>
+                        <div class="dash-box">
+                            <div class="dash-num">XAI</div>
+                            <div class="dash-lbl">Açıklanabilirlik</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:14px; padding:10px 12px; background:#eff6ff; border-radius:9px; font-size:10.5px; color:#1e40af; line-height:1.5;">
+                        <i class="fas fa-microphone" style="margin-right:6px;"></i>
+                        <strong>Mikrofon desteği</strong> sayesinde kullanıcı konuşarak da analiz yaptırabilir.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 3: VERİ SETİ TANITIMI (Yönerge 3.2)
+══════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-inner">
+        <div class="hdr">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="hdr-logo"><i class="fas fa-database" style="color:white; font-size:14px;"></i></div>
+                <span style="font-size:15px; font-weight:700; color:#1e40af; letter-spacing:-0.01em;">Duygu Analizi</span>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:500;">3 / 10</div>
+        </div>
+        <div class="split-container">
+            <div class="split-left">
+                <span class="eyebrow">VERİ SETİ</span>
+                <h1 class="page-title">Kaggle Emotions Dataset</h1>
+                <p class="page-subtitle">İngilizce metinlerden oluşan, etiketli duygu veri seti.</p>
+                <ul class="check-list">
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Kaynak</strong> — Kaggle "Emotions Dataset for NLP" (açık kaynak)</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Toplam Örnek</strong> — ~20.000 etiketli metin cümlesi</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Sınıf Sayısı</strong> — 6 temel duygu kategorisi</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Format</strong> — Düz metin (TXT), noktalı virgülle ayrılmış (CSV benzeri)</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Bölünme</strong> — Ayrı train.txt / test.txt / val.txt dosyaları</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-warn">!</span>
+                        <span><strong>Veri Dengesi</strong> — Sınıflar arası küçük dengesizlik mevcut; joy ve sadness baskın</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="split-right">
+                <div class="floating-card" style="padding:20px 24px; width:90%; max-width:400px;">
+                    <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;">6 Duygu Sınıfı — Yaklaşık Dağılım</div>
+                    <div class="bar-row">
+                        <div class="bar-meta"><span>😄 joy</span><span style="font-weight:700; color:#2563eb;">~29%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:88%; background:linear-gradient(90deg,#93c5fd,#2563eb);"></div></div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-meta"><span>😢 sadness</span><span style="font-weight:700; color:#2563eb;">~25%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:75%; background:linear-gradient(90deg,#93c5fd,#2563eb);"></div></div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-meta"><span>😡 anger</span><span style="font-weight:700; color:#2563eb;">~15%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:46%; background:linear-gradient(90deg,#93c5fd,#2563eb);"></div></div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-meta"><span>😨 fear</span><span style="font-weight:700; color:#2563eb;">~13%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:40%; background:linear-gradient(90deg,#93c5fd,#2563eb);"></div></div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-meta"><span>❤️ love</span><span style="font-weight:700; color:#2563eb;">~10%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:30%; background:linear-gradient(90deg,#93c5fd,#2563eb);"></div></div>
+                    </div>
+                    <div class="bar-row" style="margin-bottom:0;">
+                        <div class="bar-meta"><span>😲 surprise</span><span style="font-weight:700; color:#2563eb;">~8%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:24%; background:linear-gradient(90deg,#93c5fd,#2563eb);"></div></div>
+                    </div>
+                    <div style="margin-top:12px; padding:8px 10px; background:#fef3c7; border-radius:8px; font-size:10px; color:#92400e;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right:5px;"></i>
+                        Dengesizlik nedeniyle model bazı sınıflarda daha başarılı olabilir.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 4: VERİ ÖN İŞLEME (Yönerge 3.3)
+══════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-inner">
+        <div class="hdr">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="hdr-logo"><i class="fas fa-filter" style="color:white; font-size:14px;"></i></div>
+                <span style="font-size:15px; font-weight:700; color:#1e40af; letter-spacing:-0.01em;">Duygu Analizi</span>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:500;">4 / 10</div>
+        </div>
+        <div class="split-container">
+            <div class="split-left">
+                <span class="eyebrow">VERİ ÖN İŞLEME</span>
+                <h1 class="page-title">Ham Metin → Sayısal Özellik</h1>
+                <p class="page-subtitle">5 adımlı boru hattı, modeli doğrudan etkiler.</p>
+                <ul class="check-list">
+                    <li>
+                        <span class="ci ci-num">1</span>
+                        <span><strong>Küçük Harfe Çevirme</strong> — Büyük/küçük harf farkını giderip tutarlılık sağlar</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-num">2</span>
+                        <span><strong>Karakter Temizleme</strong> — Regex ile sayı, noktalama ve özel karakterleri çıkarır</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-num">3</span>
+                        <span><strong>Tokenizasyon</strong> — Cümle boşluklardan kelimelere bölünür</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-num">4</span>
+                        <span><strong>Stopword Kaldırma</strong> — NLTK ile "the", "is", "a" gibi anlamca zayıf kelimeler elenir</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-num">5</span>
+                        <span><strong>TF-IDF Vektörizasyonu</strong> — En fazla 10.000 özellik; yalnızca eğitim seti üzerinde fit edildi</span>
+                    </li>
+                </ul>
+                <div class="highlight-text">
+                    <strong>Neden TF-IDF?</strong> — Sık geçen ama anlamı az kelimelerin ağırlığını düşürür; nadir ama ayırt edici kelimeleri öne çıkarır.
+                </div>
+            </div>
+            <div class="split-right">
+                <div class="floating-card" style="padding:20px 22px; width:90%; max-width:400px;">
+                    <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;">Adım Adım Dönüşüm Örneği</div>
+                    <div class="tl">
+                        <div class="tl-item">
+                            <div class="tl-dot" style="background:#f59e0b;"></div>
+                            <div class="tl-title">Ham Metin (Girdi)</div>
+                            <div class="tl-desc" style="background:#fef3c7; padding:4px 8px; border-radius:5px; color:#92400e;">"I was SO Happy Today!! 😊"</div>
+                        </div>
+                        <div class="tl-item">
+                            <div class="tl-dot"></div>
+                            <div class="tl-title">1–2: Normalize + Temizle</div>
+                            <div class="tl-desc" style="background:#f1f5f9; padding:4px 8px; border-radius:5px;">"i was so happy today"</div>
+                        </div>
+                        <div class="tl-item">
+                            <div class="tl-dot"></div>
+                            <div class="tl-title">3–4: Tokenize + Stopwords</div>
+                            <div class="tl-desc" style="background:#f1f5f9; padding:4px 8px; border-radius:5px;">["happy", "today"]</div>
+                        </div>
+                        <div class="tl-item" style="margin-bottom:0;">
+                            <div class="tl-dot" style="background:#16a34a;"></div>
+                            <div class="tl-title">5: TF-IDF Vektörü</div>
+                            <div class="tl-desc" style="background:#dcfce7; padding:4px 8px; border-radius:5px; color:#166534;">[0, 0, 0.42, 0, 0.38, ..., 0] → 10.000 boyut</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 5: YAPAY ZEKA YÖNTEMİ (Yönerge 3.4)
+══════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-inner">
+        <div class="hdr">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="hdr-logo"><i class="fas fa-sitemap" style="color:white; font-size:14px;"></i></div>
+                <span style="font-size:15px; font-weight:700; color:#1e40af; letter-spacing:-0.01em;">Duygu Analizi</span>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:500;">5 / 10</div>
+        </div>
+        <div class="split-container">
+            <div class="split-left">
+                <span class="eyebrow">KULLANILAN YÖNTEM</span>
+                <h1 class="page-title">Random Forest<br>+ TF-IDF</h1>
+                <p class="page-subtitle">Ensemble öğrenme ile güçlü çok sınıflı sınıflandırma.</p>
+                <ul class="check-list">
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Algoritma</strong> — Random Forest Classifier (100 karar ağacı ensemble'ı)</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Neden RF?</strong> — Çok sınıflı sorunlarda yüksek başarı, aşırı öğrenmeye dayanıklı, hızlı çıkarım</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Çalışma Mantığı</strong> — Her ağaç farklı alt-örneklemde eğitilir; tahmin çoğunluk oylamasıyla yapılır</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Hazır/Sıfır</strong> — scikit-learn kütüphanesinden hazır model kullanıldı</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-blue">→</span>
+                        <span><strong>Karşılaştırma</strong> — Logistic Regression ile yan yana değerlendirildi</span>
+                    </li>
+                </ul>
+                <div class="highlight-text">
+                    <strong>Paralellik:</strong> n_jobs=-1 ile tüm CPU çekirdekleri kullanılıp eğitim hızlandırıldı.
+                </div>
+            </div>
+            <div class="split-right">
+                <div style="width:88%; max-width:380px;">
+                    <div class="floating-card" style="padding:18px 20px; margin-bottom:10px;">
+                        <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;">Kullanılan Kütüphaneler</div>
+                        <div class="icon-grid">
+                            <div class="icon-box">
+                                <i class="fas fa-cubes" style="color:#f97316;"></i>
+                                <span>scikit-learn</span>
+                            </div>
+                            <div class="icon-box">
+                                <i class="fas fa-language" style="color:#8b5cf6;"></i>
+                                <span>NLTK</span>
+                            </div>
+                            <div class="icon-box">
+                                <i class="fas fa-table" style="color:#0891b2;"></i>
+                                <span>pandas</span>
+                            </div>
+                            <div class="icon-box">
+                                <i class="fas fa-calculator" style="color:#2563eb;"></i>
+                                <span>numpy</span>
+                            </div>
+                            <div class="icon-box">
+                                <i class="fas fa-server" style="color:#16a34a;"></i>
+                                <span>Flask</span>
+                            </div>
+                            <div class="icon-box">
+                                <i class="fas fa-chart-bar" style="color:#e11d48;"></i>
+                                <span>SHAP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card" style="padding:12px 16px;">
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <div style="width:28px; height:28px; background:#eff6ff; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <i class="fas fa-save" style="color:#2563eb; font-size:12px;"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:10.5px; font-weight:700; color:#0f172a;">Model Kaydı</div>
+                                <div style="font-size:9.5px; color:#64748b;">rf_model.joblib · vectorizer.joblib</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 6: EĞİTİM SÜRECİ VE DENEYLER (Yönerge 3.5)
+══════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-inner">
+        <div class="hdr">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="hdr-logo"><i class="fas fa-chart-line" style="color:white; font-size:14px;"></i></div>
+                <span style="font-size:15px; font-weight:700; color:#1e40af; letter-spacing:-0.01em;">Duygu Analizi</span>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:500;">6 / 10</div>
+        </div>
+        <div class="split-container">
+            <div class="split-left">
+                <span class="eyebrow">EĞİTİM & SONUÇLAR</span>
+                <h1 class="page-title">İki Model<br>Karşılaştırması</h1>
+                <p class="page-subtitle">Accuracy ve F1-Score (weighted) metrikleriyle değerlendirme.</p>
+                <ul class="check-list">
+                    <li>
+                        <span class="ci ci-num">1</span>
+                        <span><strong>Eğitim / Test Bölünmesi</strong> — Ayrı dosyalar: train.txt (~16K), test.txt (~4K)</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-num">2</span>
+                        <span><strong>TF-IDF</strong> — max_features=10.000; sadece train set üzerinde fit</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-num">3</span>
+                        <span><strong>Random Forest</strong> — n_estimators=100, random_state=42, n_jobs=-1</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-num">4</span>
+                        <span><strong>Logistic Regression</strong> — max_iter=1000, random_state=42</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-num">5</span>
+                        <span><strong>Değerlendirme</strong> — Accuracy, F1-weighted, 6×6 Confusion Matrix</span>
+                    </li>
+                </ul>
+                <div class="highlight-text">
+                    <strong>Confusion Matrix</strong> sınıf bazlı başarıyı gösterir; sadness ve joy en iyi tanınan duygular oldu.
+                </div>
+            </div>
+            <div class="split-right">
+                <div class="floating-card" style="padding:20px 22px; width:90%; max-width:400px;">
+                    <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;">Model Performans Karşılaştırması</div>
+
+                    <div style="font-size:10px; font-weight:600; color:#94a3b8; margin-bottom:8px; text-transform:uppercase;">Doğruluk (Accuracy)</div>
+                    <div class="bar-row">
+                        <div class="bar-meta"><span>🌲 Random Forest</span><span style="font-weight:700; color:#16a34a;">~88%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:88%; background:linear-gradient(90deg,#86efac,#16a34a);"></div></div>
+                    </div>
+                    <div class="bar-row" style="margin-bottom:14px;">
+                        <div class="bar-meta"><span>📈 Logistic Regression</span><span style="font-weight:700; color:#2563eb;">~85%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:85%; background:linear-gradient(90deg,#93c5fd,#2563eb);"></div></div>
+                    </div>
+
+                    <div style="font-size:10px; font-weight:600; color:#94a3b8; margin-bottom:8px; text-transform:uppercase;">F1-Score (Weighted)</div>
+                    <div class="bar-row">
+                        <div class="bar-meta"><span>🌲 Random Forest</span><span style="font-weight:700; color:#16a34a;">~87%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:87%; background:linear-gradient(90deg,#86efac,#16a34a);"></div></div>
+                    </div>
+                    <div class="bar-row" style="margin-bottom:12px;">
+                        <div class="bar-meta"><span>📈 Logistic Regression</span><span style="font-weight:700; color:#2563eb;">~84%</span></div>
+                        <div class="bar-track"><div class="bar-fill" style="width:84%; background:linear-gradient(90deg,#93c5fd,#2563eb);"></div></div>
+                    </div>
+
+                    <div style="padding:8px 10px; background:#f0fdf4; border-radius:8px; font-size:10px; color:#166534; border:1px solid #bbf7d0;">
+                        <i class="fas fa-trophy" style="margin-right:5px; color:#16a34a;"></i>
+                        <strong>Random Forest</strong> hem accuracy hem F1 metriğinde önde — ana model olarak seçildi.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 7: SHAP — AÇIKLANAB İLİRLİK (XAI)
+══════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-inner">
+        <div class="hdr">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="hdr-logo"><i class="fas fa-magnifying-glass-chart" style="color:white; font-size:13px;"></i></div>
+                <span style="font-size:15px; font-weight:700; color:#1e40af; letter-spacing:-0.01em;">Duygu Analizi</span>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:500;">7 / 10</div>
+        </div>
+        <div class="split-container">
+            <div class="split-left">
+                <span class="eyebrow">AÇIKLANAB İLİRLİK (XAI)</span>
+                <h1 class="page-title">Model Neden Bu<br>Kararı Verdi?</h1>
+                <p class="page-subtitle">SHAP ile her kelimenin duygu tahminindeki payı görünür hale geliyor.</p>
+                <ul class="check-list">
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>SHAP Nedir?</strong> — Her özelliğin (kelimenin) tahmine katkısını ölçen açıklanabilirlik kütüphanesi</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Leave-One-Out Yöntemi</strong> — Her kelime sırayla çıkarılıp tahmin değişimi ölçülür</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Waterfall Grafik</strong> — Her cümle için anlık kelime katkı grafiği üretilir</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Genel Önem</strong> — Top-20 önemli kelimeyi bar grafikle gösterir</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-blue">→</span>
+                        <span><strong>Web Arayüzü</strong> — Waterfall grafiği base64 PNG olarak anlık browser'a iletilir</span>
+                    </li>
+                </ul>
+                <div class="highlight-text">
+                    <strong>Önem:</strong> Model "kara kutu" olmaktan çıkıyor — öğretmene ve kullanıcıya şeffaf açıklama sunuluyor.
+                </div>
+            </div>
+            <div class="split-right">
+                <div style="width:92%; max-width:400px;">
+                    <div class="floating-card" style="padding:16px 20px; margin-bottom:10px;">
+                        <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">Örnek Cümle Analizi</div>
+                        <div style="background:#eff6ff; border-radius:8px; padding:8px 12px; font-size:11px; color:#1e40af; font-style:italic; margin-bottom:12px;">
+                            "I just found a puppy at my door!"
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                            <span style="font-size:10px; color:#64748b;">Tahmin:</span>
+                            <span style="background:#dcfce7; color:#166534; font-size:11px; font-weight:700; padding:2px 10px; border-radius:20px;">😄 joy (0.74)</span>
+                        </div>
+                        <div style="font-size:9.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; margin-bottom:8px;">Kelime Katkıları</div>
+                        <div class="word-row">
+                            <span class="word-badge" style="background:#dcfce7; color:#166534;">puppy</span>
+                            <div class="word-bar-track"><div class="word-bar-pos" style="width:90%;"></div></div>
+                            <span class="word-val pos">+0.082</span>
+                        </div>
+                        <div class="word-row">
+                            <span class="word-badge" style="background:#dcfce7; color:#166534;">found</span>
+                            <div class="word-bar-track"><div class="word-bar-pos" style="width:45%;"></div></div>
+                            <span class="word-val pos">+0.041</span>
+                        </div>
+                        <div class="word-row">
+                            <span class="word-badge" style="background:#f1f5f9; color:#64748b;">just</span>
+                            <div class="word-bar-track"><div class="word-bar-pos" style="width:16%;"></div></div>
+                            <span class="word-val pos">+0.015</span>
+                        </div>
+                        <div class="word-row">
+                            <span class="word-badge" style="background:#fee2e2; color:#dc2626;">door</span>
+                            <div class="word-bar-track"><div style="height:100%; background:linear-gradient(90deg,#fecaca,#dc2626); width:25%; border-radius:4px; margin-left:auto;"></div></div>
+                            <span class="word-val neg">−0.023</span>
+                        </div>
+                    </div>
+                    <div class="floating-card" style="padding:10px 16px;">
+                        <div style="display:flex; gap:14px;">
+                            <div style="text-align:center; flex:1;">
+                                <div style="font-size:13px; font-weight:800; color:#16a34a;">Yeşil</div>
+                                <div style="font-size:9.5px; color:#64748b;">Joy'a katkı sağlar</div>
+                            </div>
+                            <div style="width:1px; background:#e2e8f0;"></div>
+                            <div style="text-align:center; flex:1;">
+                                <div style="font-size:13px; font-weight:800; color:#dc2626;">Kırmızı</div>
+                                <div style="font-size:9.5px; color:#64748b;">Joy'a zarar verir</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 8: DEMO / UYGULAMA (Yönerge 3.6)
+══════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-inner">
+        <div class="hdr">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="hdr-logo"><i class="fas fa-display" style="color:white; font-size:14px;"></i></div>
+                <span style="font-size:15px; font-weight:700; color:#1e40af; letter-spacing:-0.01em;">Duygu Analizi</span>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:500;">8 / 10</div>
+        </div>
+        <div class="split-container">
+            <div class="split-left">
+                <span class="eyebrow">CANLI DEMO</span>
+                <h1 class="page-title">Flask Web Arayüzü</h1>
+                <p class="page-subtitle">Çalışan uygulama — metin veya sesle analiz.</p>
+                <ul class="check-list">
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Metin Girişi</strong> — Kullanıcı cümle yazar; anlık olarak duygu tahmini yapılır</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Sesli Giriş</strong> — Web Speech API ile mikrofon desteği; konuşma metne dönüşüp analiz edilir</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Tahmin + Emoji</strong> — Tahmin edilen duygu, emoji eşliğinde net biçimde gösterilir</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Güven Skoru</strong> — Animasyonlu progress bar ile model güveni (%) görselleştirilir</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>SHAP Grafikleri</strong> — Waterfall + feature importance + confusion matrix modal'da sunulur</span>
+                    </li>
+                </ul>
+                <div class="highlight-text">
+                    <strong>Teknik:</strong> Flask REST API → /analyze POST → JSON (duygu + güven + base64 waterfall PNG) → Fetch API
+                </div>
+            </div>
+            <div class="split-right">
+                <div style="width:90%; max-width:390px;">
+                    <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; text-align:center;">Uygulama Akışı</div>
+                    <div class="feat-card">
+                        <div class="feat-icon" style="background:#fee2e2;"><i class="fas fa-microphone" style="color:#dc2626;"></i></div>
+                        <div>
+                            <div class="feat-title">1. Giriş (Metin / Ses)</div>
+                            <div class="feat-desc">Textarea veya mikrofon butonu ile giriş alınır</div>
+                        </div>
+                    </div>
+                    <div class="feat-card">
+                        <div class="feat-icon" style="background:#fef3c7;"><i class="fas fa-gears" style="color:#d97706;"></i></div>
+                        <div>
+                            <div class="feat-title">2. Ön İşleme + Vektörizasyon</div>
+                            <div class="feat-desc">clean_text → TF-IDF → sparse → dense array</div>
+                        </div>
+                    </div>
+                    <div class="feat-card">
+                        <div class="feat-icon" style="background:#dcfce7;"><i class="fas fa-brain" style="color:#16a34a;"></i></div>
+                        <div>
+                            <div class="feat-title">3. RF Model Tahmini</div>
+                            <div class="feat-desc">predict_proba ile sınıf ve güven skoru hesaplanır</div>
+                        </div>
+                    </div>
+                    <div class="feat-card">
+                        <div class="feat-icon" style="background:#ede9fe;"><i class="fas fa-chart-waterfall" style="color:#7c3aed;"></i></div>
+                        <div>
+                            <div class="feat-title">4. SHAP Waterfall Üretimi</div>
+                            <div class="feat-desc">Leave-one-out → matplotlib → base64 PNG</div>
+                        </div>
+                    </div>
+                    <div class="feat-card" style="margin-bottom:0;">
+                        <div class="feat-icon"><i class="fas fa-face-smile" style="color:#2563eb;"></i></div>
+                        <div>
+                            <div class="feat-title">5. Sonuç Ekranda Gösterilir</div>
+                            <div class="feat-desc">Duygu emoji + güven bar + grafik modal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 9: SONUÇ VE DEĞERLENDİRME (Yönerge 3.7)
+══════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-inner">
+        <div class="hdr">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="hdr-logo"><i class="fas fa-flag-checkered" style="color:white; font-size:13px;"></i></div>
+                <span style="font-size:15px; font-weight:700; color:#1e40af; letter-spacing:-0.01em;">Duygu Analizi</span>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; font-weight:500;">9 / 10</div>
+        </div>
+        <div class="split-container">
+            <div class="split-left">
+                <span class="eyebrow">SONUÇ VE DEĞERLENDİRME</span>
+                <h1 class="page-title">Proje Başarıyla<br>Tamamlandı</h1>
+                <p class="page-subtitle">Hedefler karşılandı; geliştirilecek alanlar belirlendi.</p>
+                <ul class="check-list">
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>Hedefe Ulaşıldı</strong> — 6 sınıflı duygu tahmini ~88% doğrulukla çalışıyor</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-ok">✓</span>
+                        <span><strong>En Başarılı Yön</strong> — SHAP tabanlı açıklanabilirlik + sesli giriş + canlı web arayüzü entegrasyonu</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-warn">!</span>
+                        <span><strong>Zorluk 1</strong> — Sınıf dengesizliği (joy/sadness baskın, surprise nadir) model yanlılığına yol açıyor</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-warn">!</span>
+                        <span><strong>Zorluk 2</strong> — TF-IDF kelime sırasını ve bağlamı kaybeder; ince nüansları yakalamak zorlaşır</span>
+                    </li>
+                    <li>
+                        <span class="ci ci-blue">→</span>
+                        <span><strong>Gelecek Geliştirme</strong> — BERT / Transformers ile bağlam duyarlı derin öğrenme modeli</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="split-right">
+                <div style="width:90%; max-width:380px;">
+                    <div class="stat-card green">
+                        <div class="stat-card-title">✓ Başarılar</div>
+                        <div class="stat-card-desc">Çalışan web uygulaması · Açıklanabilir AI · Sesli giriş · İki model karşılaştırması · ~88% accuracy</div>
+                    </div>
+                    <div class="stat-card yellow">
+                        <div class="stat-card-title">! Zorluklar & Sınırlılıklar</div>
+                        <div class="stat-card-desc">Sınıf dengesizliği · TF-IDF bağlam körlüğü · Sadece İngilizce destek · Küçük surprise sınıfı</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-card-title">→ Gelecek Geliştirmeler</div>
+                        <div class="stat-card-desc">BERT / DistilBERT entegrasyonu · Çok dilli destek · Mobil uygulama · Veri artırma (data augmentation)</div>
+                    </div>
+                    <div style="margin-top:8px; padding:10px 12px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0; font-size:10.5px; color:#475569; text-align:center;">
+                        <i class="fas fa-lightbulb" style="color:#f59e0b; margin-right:5px;"></i>
+                        Daha fazla veri + Transformer modeli ile doğruluk <strong>%93+</strong> hedeflenebilir.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SLIDE 10: KAPANIŞ
+══════════════════════════════════════════════════ -->
+<div class="slide" style="padding:0; flex-direction:row;">
+    <div class="close-left">
+        <div style="text-align:center; z-index:10; position:relative; padding:30px;">
+            <div style="width:60px; height:60px; background:rgba(255,255,255,0.15); border-radius:16px; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">
+                <i class="fas fa-brain" style="color:white; font-size:26px;"></i>
+            </div>
+            <div style="font-size:15px; font-weight:800; color:white; letter-spacing:-0.01em; margin-bottom:6px;">Duygu Analizi</div>
+            <div style="font-size:10.5px; color:rgba(255,255,255,0.6); line-height:1.5;">NLP Tabanlı Metin Duygu<br>Sınıflandırma Sistemi</div>
+            <div style="margin-top:24px; padding:10px; background:rgba(255,255,255,0.08); border-radius:10px; border:1px solid rgba(255,255,255,0.15);">
+                <div style="font-size:9.5px; color:rgba(255,255,255,0.5); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.08em;">Teknolojiler</div>
+                <div style="font-size:10.5px; color:rgba(255,255,255,0.8); line-height:1.8;">
+                    Python · scikit-learn<br>NLTK · SHAP · Flask<br>Web Speech API
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="close-right">
+        <span class="eyebrow">YAPAY ZEKA DERSİ · MAYIS 2026</span>
+        <h1 style="font-size:48px; font-weight:900; color:#0f172a; line-height:1.05; letter-spacing:-0.03em; margin-bottom:16px;">
+            Dinlediğiniz<br>için Teşekkürler
+        </h1>
+        <p style="font-size:14px; color:#64748b; line-height:1.6; margin-bottom:28px; max-width:380px;">
+            Sorularınız için hazırım. Projenin kodu ve tüm dosyalar Google Classroom üzerinden paylaşılmıştır.
+        </p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; text-align:center;">
+                <div style="font-size:22px; font-weight:800; color:#2563eb;">~88%</div>
+                <div style="font-size:10px; color:#64748b; margin-top:2px;">RF Accuracy</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; text-align:center;">
+                <div style="font-size:22px; font-weight:800; color:#2563eb;">6</div>
+                <div style="font-size:10px; color:#64748b; margin-top:2px;">Duygu Sınıfı</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; text-align:center;">
+                <div style="font-size:22px; font-weight:800; color:#2563eb;">20K</div>
+                <div style="font-size:10px; color:#64748b; margin-top:2px;">Eğitim Verisi</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; text-align:center;">
+                <div style="font-size:22px; font-weight:800; color:#2563eb;">XAI</div>
+                <div style="font-size:10px; color:#64748b; margin-top:2px;">SHAP Açıklanabilirlik</div>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center;">
+            <div style="width:36px; height:36px; background:#eff6ff; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <i class="fab fa-github" style="color:#2563eb; font-size:16px;"></i>
+            </div>
+            <div>
+                <div style="font-size:11px; font-weight:700; color:#0f172a;">Kaynak Kod</div>
+                <div style="font-size:10px; color:#64748b;">Google Classroom → Tüm proje dosyaları</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,3 +1,55 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Sanal ortam
+venv/
+.venv/
+env/
+ENV/
+
+# Model dosyaları (büyük binary — yeniden train edilebilir)
 models/
+*.joblib
+*.pkl
+*.h5
+*.pt
+*.bin
+*.onnx
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ortam değişkenleri
+.env
+.env.local
+*.env
+
+# Log
+*.log
+logs/
+
+# Test çıktıları
+htmlcov/
+.coverage
+.pytest_cache/
